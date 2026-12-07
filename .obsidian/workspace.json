@@ -8,20 +8,49 @@
         "type": "tabs",
         "children": [
           {
-            "id": "ee960258b687170e",
+            "id": "fe6b6975280f0ff6",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "논문- SpiderSapien.md",
+                "file": "YuraScanner 논문 분석.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "논문- SpiderSapien"
+              "title": "YuraScanner 논문 분석"
+            }
+          },
+          {
+            "id": "f73d5479ffe6f698",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "YuraScanner-kr.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "YuraScanner-kr"
+            }
+          },
+          {
+            "id": "3aa34fb9bf5f560b",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "w15 ra.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "w15 ra"
             }
           }
-        ]
+        ],
+        "currentTab": 2
       }
     ],
     "direction": "vertical"
@@ -80,7 +109,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 200
+    "width": 200,
+    "collapsed": true
   },
   "right": {
     "id": "4fb9aa2d23b30ab8",
@@ -177,44 +207,44 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "ee960258b687170e",
+  "active": "3aa34fb9bf5f560b",
   "lastOpenFiles": [
-    "논문- HTTP2vec.md",
-    "논문- SpiderSapien.md",
-    "랩미팅/Oct 6 랩미팅 (26-2 w6) Spider Sapien.md",
-    "2026-09-23.md",
-    "Screenshot 2026-10-06 at 3.12.17 PM.png",
-    "Untitled.base",
-    "랩미팅/Sep 21 랩미팅 v0.md",
-    "README.md",
-    "랩미팅/Sep8 랩미팅.md",
-    "랩미팅/Screenshot 2026-09-05 at 8.39.16 PM.png",
-    "Pasted image 20260922161134.png",
-    "Pasted image 20260922161145.png",
-    "Screenshot 2026-09-22 at 3.38.40 PM.png",
-    "Screenshot 2026-09-22 at 3.55.49 PM.png",
-    "MCNL 26/OWASP ZAP.md",
-    "MCNL 26/OWASP WARM.md",
-    "MCNL 26/OWASP.md",
-    "랩미팅/Aug21 랩미팅 v0.md",
-    "랩미팅/Jul30 랩미팅.md",
-    "MCNL 26/Zero-day vulnerability (제로데이 취약가능성).md",
-    "Screenshot 2026-09-22 at 3.39.05 PM 1.png",
-    "Screenshot 2026-09-22 at 3.39.05 PM.png",
-    "Screenshot 2026-09-22 at 3.02.53 PM.png",
-    "랩미팅/0809 보고서 v0.md",
+    "w15 ra.md",
+    "Pasted image 20261204151845.png",
+    "YuraScanner 논문 분석.md",
+    "YuraScanner-kr.md",
+    "Pasted image 20261203191634.png",
+    "Pasted image 20261203191346.png",
+    "Oct27 RA- SpiderSapien Web Application 분석.md",
+    "ssh 터널링+ MS Remote Desktop 으로 GUI 접속 (RA).md",
+    "Nov17 RA 랩미팅.md",
+    "Nov3 RA 랩미팅 v0.1 (w10).md",
+    "CPU Affinity (프로세스 선호도).md",
+    "ZAP–HotCRP 인증 크롤링 검증.md",
+    "ZAP daemon 에서 Active Scan 실행방법.md",
+    "ZAP daemon 세션확인.md",
+    "ZAP daemon Context, User 세션 활용하기.md",
+    "Traffic generation 논문.md",
+    "ra w14 랩미팅 v0.md",
     "랩미팅/Aug13 랩미팅.md",
-    "랩미팅/Aug21 랩미팅 v1.md",
-    "MCNL 26/캡1 Middlebox와 WAF.md",
-    "MCNL 26/논문 ModSec-Learn.md",
-    "MCNL 26/논문 mmTLS.md",
-    "MCNL 26/vulnerability, exploit, payload.md",
-    "MCNL 26/Screenshot 2026-08-13 at 3.00.57 PM.png",
-    "랩미팅/26-1 w15 랩미팅 초안.md",
-    "랩미팅/26-1 w15 랩미팅.md",
-    "랩미팅/🍏Toward LLM-Driven Rule Generation for Enforcement Systems.md",
-    "랩미팅/🐢Akamai WAAP 보호 (26-1 w13).md",
-    "Security Study/>Security.md",
+    "Pasted image 20261101161721.png",
+    "Pasted image 20261031214311.png",
+    "Pasted image 20261031214300.png",
+    "랩미팅/Sep 21 랩미팅 v0.md",
+    "랩미팅/Oct 6 랩미팅 (26-2 w6) Spider Sapien.md",
+    "Oct27 랩미팅 v0.md",
+    "Screenshot 2026-10-27 at 5.13.34 PM.png",
+    "Pasted image 20261027171308.png",
+    "Pasted image 20261027170442.png",
+    "Screenshot 2026-10-27 at 5.04.28 PM.png",
+    "랩미팅/Sep8 랩미팅.md",
+    "Network Study/TCP 통신으로 binary file 전송 시 NULL 오류 해결.md",
+    "논문- SpiderSapien.md",
+    "논문- HTTP2vec.md",
+    "2026-09-23.md",
+    "Untitled.base",
+    "README.md",
+    "MCNL 26/OWASP ZAP.md",
     "랩미팅",
     "Untitled 1.base",
     "Untitled",

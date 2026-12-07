@@ -1,4 +1,6 @@
 :Client-Centric Web Scanner
+(26-2 w7 Oct 13th, RA 미팅)
+
 *semantic tag: 사람이 이해하기 쉽도록 태그 이름만 봐도 역할을 알 수 있는 태그
 	ex. `header, section, footer, ...`
 *non-semantic tag: 태그 자체에 역할 x, 영역 나누거나 스타일 적용을 위한 컨테이너 역할 
@@ -123,7 +125,9 @@ app 개발자들이 실제 인간 유저에게 web app을 어떻게 사용해야
 **2. Crawling Strategy**
 2단계 crawling 접근방식 사용
 step 1, 2 순환해가며 test coverage 달성. 
-탐색 다양성 유지를 위해 randomization 
+App 특정 부분에 갇히기 방지를 위해 randomization 
+- 1) new edge 등장이후 충반한 반복 횟수 경과 시, 무작위 링크 선택
+- 2) new form 없을 시, 무작위 링크 선택
 Prioritize active elements ~> DFS 전략 유사
 
 step 1) short, shallow scan
@@ -135,22 +139,162 @@ step 2) main phase
 - ex) link 따라가기, client-side의 interactable element 클릭, form 입력, payload 삽입
 	- 우선순위: new actions, 현 페이지의 active elements, input elements
 
+현재 상황에서의 best option을 즉시 판단 및 실행. crawler 별도 종료할 필요 없이 탐색(exploration)과 취약점 공격(exploitation) 동시에 진행 
+- <-> ZAP, YaraScanner
+
 **C. LLM-based Input Generation**
 
+ex. form 입력 field, "소요시간", 예상되는 input 유형은 당연히 numeric 이지만,
+	표준 HTML 문법으로 `type="number"` 정의 x
+	App 내부의 custom JS 코드를 통해 validation 검사 진행
+
+-> black-box scanner, HTML 속성만 파악가능. 복잡한 server-side 제약, 숨겨진 custom logic 추론 어려움
+-> input field 채우지 못하게 되면, deep state 탐색 어려움 발생
+
+=> LLM 활용. form의 HTML 구조와 주변 context 읽어냄 
+
+구현.
+scanner, form 찾음 
+-> {해당 form의 HTML, 필수항목 element, regex pattern }을, LLM form이 해결 module에 제공 
+-> LLM, prompt 통해 (selector, value) pair 생성 (어느 element에 어느 value 입력해야 하는지) 
+-> LLM, form 제출이 app에 위험한 변화 일으킬 가능성 있는지 prompt 로 판단 / 올바른 submit button 인지 판단
+-> scanner, form 제출
+
+ex. "number of hours" 라는 field 이름 읽어냄 -> LLM, form 의 중요요소 요약-> numeric value 기대하고 있는 것 추론 - 적절한 숫자 값 생성, form 통과
 
 **D. Implementation**
-blackbox crawling loop 개선,
-Black window scanner 확장, 
-python, 
-langChain 사용해 LLM 관련코드 구현
+
+- Black Window scanner 확장 (open source, 기존 crawling loop의 element discovery, interaction ordering logic 교체)
+- python, 
+- langChain 사용해 LLM 관련코드 구현
 - gemini 2.5 Flash (temp 1.7)
 
 ## 4. Evaluation
 
+**A. 평가 과정**
+목표: cliend-side interaction 잘 탐색해서,  new state 에 도달하고, black-box 관점에서 web app 잘 탐색하기.
+
+조건.
+PHP application, client-side 기능 존재
+다양한 JS framework (Bootstrap, react, vue.js)
+
+6개의 black-box scanner: Zap, YuraScanner, Black Ostrich, ...
+각 scanner당 8시간동안 실행
+
+측정지표.
+code coverage, 
+- PHP 사용해 수집된 server측에서 실행된 LoC(고유 코드 라인, unique Line of Code) 기준으로 정의
+- scanner, app의 넓고 깊은 기능 찾아냈는지 여부
+발견된 XSS 취약점의 수
+
+==**B. 평가 결과**
+
+1) Coverage
+- Client-side crawling 에 집중하면, server-side code 의 deep scan 가능
+예외: `TinyFileManager` 웹사이트에서 ZAP, SpiderSapien 보다 우수한 성능 보임
+-> 정상 server-code 뿐만아니라 오류또한 trigger (ex. 유효하지 않은 CSRF 토큰)
+<-> SpiderSapien, form 제출을 올바르게 했는지 추적하므로 위 오류 방지
+
+2) Vulnerability
+- 각 스캐너가 발견한 XSS 취약점 (수동 확인)
+- SpiderSapien, 현대 application 다수에서 xss 취약점 발견 못하는것 확인 가능
+예외: `TinyFileManager`에서 Arachni, 취약점 더 발견함
+-> 공유 payload 재사용하므로 오탐률 높은 scanner
+
+**C. 최신 연구 기술**
+EvoCrawl(crawling 수행 시 취할 action 최적화하여 정하는 idea), YuraScanner(LLM idea) 비교
+
+특이점: SpiderSapien, `HotCRP` app 에서 deep state 에 유일하게 달성 (복잡한 form 생성 필요- 논문 제출 후 리뷰생성)
+
+**D. 반복 평가**
+SpiderSapien, YuraScanner 반복 실험 진행
+
+1) Coverage
+- 비교적 근소, 최댓값과 비교 시 10% 정도 차이 존재
+특이점: SpiderSapien, `Piwigo` 업데이트하려고 시도하다가 state 파괴하고 App 고장냄
+- 너무 깊게 들어가서 app을 파괴해버리는 유일한 scanner
+
+2) Velnerability
+- 대부분 동일
+
+==**E. State Depth 사례**==
+연구목표:  coverage, 취약점 수 증가 + Application의 deep state 도달하는 것.
+
+**F. Client-side Coverage**
+현대 App, JS 에 의존하므로 client-side coverage 도 확인
+(기존의 server-side coverage 와 차이)
+- Chrome DevTools의 내장 프로파일러 사용해 scanner 에서 byte 수준의 coverage metric 수집
+- 각 작업 전후의 coverage 수집
+SpiderSapien, 평균 287% 향상 (5%~1020%)
+
+**G. non-semantic Interactable elements**
+spidersapien의 scanner log 기반으로, 발견한 고유 interactable element 수 계산
+
+==**H. Ablation Study 결과**==
+*Ablation Study (제거 연구): 시스템의 특정 구성 요소나 기능, 전체 성능에 얼마나 기여하는지 확인하기 위해, 하나씩 제거해보는 방법론
+
+1. SS-LLM+ ELM
+LLM form 해결 제거
+2. SS-ELM+ LLM
+개선된 interactable element 제거
+
+coverage.
+- 기본 SpiderSapien: 42-32% 향상
+- (1) SS-LLM+ ELM: 
+- (2) SS-ELM+ LLM: base, (1) 비교 시, 성능 하락
+	- tag button 발견 어려움, 
+	- scanner, element 감지 못함
+
+vulnerability.
+- 기본 SpiderSapien: best 성능
+- (1) SS-LLM+ ELM: 4 App, 28개 XSS
+- (2) SS-ELM+ LLM: 3 App, 27개 XSS
+
+~추가로 LLM model 변경 (Gemini 2.5 flash-lite, flash, pro)
+, temperature (0.0, 1.0, 1.7, 2.0) 변경
+, form solving 과정에서의 LLM 호출비용 (토큰 수)
 
 ## 5. Analysis/Discussion
 
+**A. Black-box crawling 의 미래**
 
+LLM form 해결 -> 기존 휴리스틱 대체
+interactable element detection -> 기존보다 정확한 식별 기능
+
+한계 1) 더 작은 모델을 포함한 LLM, 이미 form 해결에 능숙함
+한계 2) Yurascanner 의 완전 LLM 접근 방식보다 낮은 성능인 SpiderSapien
+	추정원인) 작업 해결기의 단일 path 설정, LLM page 추상화 표현 방식
+
+**B. Intended code paths**
+
+본 연구의 접근방식: 개발자가 user가 따르기를 기대하는 app 내 경로에 대한 탐색을 개선하는 것
+<-> ZAP 과 같은 fuzzing 과 다름
+	- 오류 관련 코드 경로를 찾기위해 의도되지 않은 값으로 Application 접근
+	~ App 의 deep state 탐색하기 어렵고, 취약점 놓칠 수 있다는 단점 보안하는 SpiderSapien
+
+**C. State Destruction**
+본 연구, app을 부수고 복구할 수 없는 program state 를 만드는 유일한 system 임 (deep state 접근)
+- YuraScanner 도 비슷한 문제 발생함
+
+-> state-destroying action 방지 필요함 (LLM approach, reset state, use 휴리스틱...)
+
+**D. osCommerse Coverage**
+일반 scanner에 비해, 많은 커버리지 달성 x 
+bc. App 특성, shallow and broad surface
+- limited evaluation time, DFS 한계
+
+**E. FN and Length of Scan**
+
+한계 1: 평가 시간, App state 파괴(재현 어려워짐)
+
+한계2: 전체 form element 를 바꿔도 server-side 검증이 있어서 전체 form 제출 어려움
+-> 부분적인 element 만 업데이트해서 form 제출하는 **공격** 여전히 가능함
+
+## 6. Related Work
+
+본 연구: client-side interface 와 올바르게 상호작용하여, structured input 생성하는 것.
+
+## 7. Conclusion
 
 
 
