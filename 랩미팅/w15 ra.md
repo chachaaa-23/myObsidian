@@ -1,14 +1,25 @@
 LimeSurver(polls, 설문 조사) 웹앱 분석.
 - js, php 사용
+- Archanarium 없이 사용(웹앱+크롤러 조합 사용 x)
+- 관리자 권한으로 url/form 조사와 puppeteer 브라우저 검증 사용. 
+
+
+|작업|진행 방법|코드의 출처|
+|---|---|---|
+|1. 실험 조건 고정|LimeSurvey 버전, 관리자 계정, 시작 URL, 초기 데이터 상태를 기록한다. 관리자 권한부터 측정한다.|우리 실험 설정이다. 논문은 평가 대상 LimeSurvey 버전을 **6.5.3**으로 기재한다. ([NDSS Symposium](https://www.ndss-symposium.org/ndss-paper/yurascanner-leveraging-llms-for-task-driven-web-app-scanning/?utm_source=chatgpt.com "YuraScanner: Leveraging LLMs for Task-driven Web App Scanning"))|
+|2. URL·form **후보** 추출|실행 중인 LimeSurvey 소스에서 URL을 만드는 코드와 `<form>`을 만드는 코드의 **파일·줄 번호**를 찾는다. 사용자가 확인한 `/var/www/html/application/controllers`, `/var/www/html/application/views`, `/var/www/html/themes`에서 시작한다. 후보를 발견했다는 사실만으로 baseline에 넣지 않는다.|**새로 작성할 정적 분석 코드**다. YuraScanner의 depth-1 shallow crawl은 브라우저에서 클릭하는 동적 절차이며, 소스 분석 코드가 아니다. ([pixelindigo/yurascanner: YuraScanner · GitHub](https://github.com/pixelindigo/yurascanner?utm_source=chatgpt.com "GitHub"))|
+|3. 관리자 기능 실행|**새로 작성할 Puppeteer JS 코드**가 로그인하고, 후보가 가리키는 기능으로 이동하며, 필요한 클릭·입력·제출을 수행한다. 예를 들어 ‘추가’ 버튼 뒤에 form이 나타나면 버튼을 누른 **뒤에** 수집한다.|동작 구현 시 YuraScanner의 [`PageWrapper.goto()`, `clickElement()`, `typeElement()`, `submitForm()`](https://github.com/pixelindigo/yurascanner/blob/main/src/common-utils/page-wrapper.js)을 참고한다. 이 코드가 우리 LimeSurvey용 동작 순서를 자동으로 제공하지는 않는다.|
+|4. 동작마다 URL·form 기록|각 동작 뒤 현재 URL과 페이지의 링크·form을 읽고, 해당 화면에 이른 동작 순서도 기록한다.|YuraScanner의 [`collectDiscoveredUrls()`와 `collectDiscoveredForms()`](https://github.com/pixelindigo/yurascanner/blob/main/src/common-utils/page-wrapper.js), 이를 호출하는 [`addDiscoveredUrlsAndForms()`](https://github.com/pixelindigo/yurascanner/blob/main/src/modules/main-module.js)를 참고해 **우리 기록 코드**에 적용한다. Yura의 URL 함수는 현재 URL과 페이지의 `<a href>`를, form 함수는 DOM의 `<form>`을 수집한다.|
+|5. baseline 판정|합의한 대로 **관리자가 실제로 접근한 기능 화면**과 **그 화면에서 표시된 form**만 baseline에 넣는다. 처음에 숨겨진 form은 그때 제외하고, 동작 후 표시되면 포함한다.|표시 여부를 form에 적용하는 코드는 **우리가 작성한다**. YuraScanner의 [`isObscuredOrInvisible()`](https://github.com/pixelindigo/yurascanner/blob/main/src/common-utils/page-wrapper.js)는 클릭 후보를 거르는 데 사용된다. Yura의 `collectDiscoveredForms()` 자체에는 form 표시 여부 검사가 없다. 따라서 이를 Yura의 기존 form 수집 규칙이라고 주장하지 않겠다.|
+|6. 중복 정리·집계|확정된 URL과 form에 동일성 규칙을 적용하고 각각의 고유 개수를 낸다. 동적 토큰처럼 무시할 URL 파라미터는 실제 값을 확인한 뒤 목록으로 기록한다.|논문은 URL 비교에서 앱별로 식별한 일부 동적 파라미터를 무시한다. **우리 규칙과 집계 코드는 별도로 작성**하며 Arachnarium은 사용하지 않는다. ([NDSS Symposium](https://www.ndss-symposium.org/ndss-paper/yurascanner-leveraging-llms-for-task-driven-web-app-scanning/?utm_source=chatgpt.com "YuraScanner: Leveraging LLMs for Task-driven Web App Scanning"))|
 
 정적 분석: 코드에서 form/url 1차 파악(*~ yura 에서 얕은 크롤링 동적 버전, shallow crawl of depth 1*) 
 	- **URL 추출:** 서버 코드의 라우팅 파일(예: `routes.php` 등)을 분석하여, 시스템에 등록된 모든 엔드포인트(URL 경로)를 추출합니다.
-	- **Form 추출:** 소스 코드 내의 템플릿 파일(HTML, PHP, Erb 등)을 정규표현식(`grep`, 등)으로 스캔하여 모든 `<form>` 태그와 그 `action` 속성을 추출합니다.
+	- **Form 추출:** 소스 코드 내의 모든 `<form>` 태그와 그 `action` 속성을 추출합니다.
 동적 분석: 사용자 접근 불가하거나, 실제로 렌더링되지 않은 element 삭제
 	- 브라우저(Puppeteer) 로 동적인 rendered DOM 생성해서 페이지 순회
 	- 페이지가 완전히 로딩된 후 (`page.evaluate()`) 해당 form의 css속성 가져와서(`window.getComputedStyle(element)`),
 	  isVisible 체크 (실제 보여지는 것만 필터링. ex. `display: none`, `visibility: hidden`, `offsetParent === null`)
-	- 
 = baseline url/form
 
 Yura 방식과 차이.
@@ -76,7 +87,7 @@ Step 2. 실험 후 `generate_figures.sh`, log 데이터 마스킹 (필요없는 
 1) Puppeteer 통해 브라우저 띄우기 (DOM 렌더링 완료 상태)
 2) 정적 HTML 요소 탐색 (`<a>, button`, input 요소- `<input type="button">, ...="submit">` )
 3) JS 동적 생성 이벤트 감지를 위한 function hooking (JS 이벤트 핸들러)
-	- 브라우저가 이벤트를 등록하는 API 가로채서, 어느 element에 어느 event 가 걸려있는지 추적함 (동적 action과 url 수집가능)
+	- 브라우저가 이벤트 리스너 hooking 해, element에 등록되어있는 event 추적 (동적 action과 url 수집가능)
 		- `document.querySelectorAll()` 사용 + 브라우저 이벤트 등록 함수를 가로채도록 (`onclick=""` 속성 없이 동작하는 동적 폼 탐지) 브라우저의 이벤트 등록 함수를 가로채는(hooking) 코드 삽입
 - **event handler** collection scripts 재사용 (by jAk, Black Widow)
 	- 브라우저가 새로운 요소를 렌더링하거나 이벤트 발생시킬 때마다, event handler가 실시간으로 가로채서(hooking) 로그 db에 저장
