@@ -1,4 +1,6 @@
 :Client-Centric Web Scanner
+(26-2 w7 Oct 13th, RA 미팅)
+
 *semantic tag: 사람이 이해하기 쉽도록 태그 이름만 봐도 역할을 알 수 있는 태그
 	ex. `header, section, footer, ...`
 *non-semantic tag: 태그 자체에 역할 x, 영역 나누거나 스타일 적용을 위한 컨테이너 역할 
@@ -185,7 +187,11 @@ code coverage,
 - scanner, app의 넓고 깊은 기능 찾아냈는지 여부
 발견된 XSS 취약점의 수
 
+<<<<<<< HEAD
 **B. 평가 결과**
+=======
+==**B. 평가 결과**
+>>>>>>> origin/main
 
 1) Coverage
 - Client-side crawling 에 집중하면, server-side code 의 deep scan 가능
@@ -215,7 +221,11 @@ SpiderSapien, YuraScanner 반복 실험 진행
 2) Velnerability
 - 대부분 동일
 
+<<<<<<< HEAD
 **E. State Depth 사례**
+=======
+==**E. State Depth 사례**==
+>>>>>>> origin/main
 연구목표:  coverage, 취약점 수 증가 + Application의 deep state 도달하는 것.
 
 **F. Client-side Coverage**
@@ -228,7 +238,11 @@ SpiderSapien, 평균 287% 향상 (5%~1020%)
 **G. non-semantic Interactable elements**
 spidersapien의 scanner log 기반으로, 발견한 고유 interactable element 수 계산
 
+<<<<<<< HEAD
 **H. Ablation Study 결과**
+=======
+==**H. Ablation Study 결과**==
+>>>>>>> origin/main
 *Ablation Study (제거 연구): 시스템의 특정 구성 요소나 기능, 전체 성능에 얼마나 기여하는지 확인하기 위해, 하나씩 제거해보는 방법론
 
 1. SS-LLM+ ELM
@@ -247,11 +261,59 @@ vulnerability.
 - 기본 SpiderSapien: best 성능
 - (1) SS-LLM+ ELM: 4 App, 28개 XSS
 - (2) SS-ELM+ LLM: 3 App, 27개 XSS
+<<<<<<< HEAD
 
 ## 5. Analysis/Discussion
 
 ## 6. Related Work
 
+=======
+
+~추가로 LLM model 변경 (Gemini 2.5 flash-lite, flash, pro)
+, temperature (0.0, 1.0, 1.7, 2.0) 변경
+, form solving 과정에서의 LLM 호출비용 (토큰 수)
+
+## 5. Analysis/Discussion
+
+**A. Black-box crawling 의 미래**
+
+LLM form 해결 -> 기존 휴리스틱 대체
+interactable element detection -> 기존보다 정확한 식별 기능
+
+한계 1) 더 작은 모델을 포함한 LLM, 이미 form 해결에 능숙함
+한계 2) Yurascanner 의 완전 LLM 접근 방식보다 낮은 성능인 SpiderSapien
+	추정원인) 작업 해결기의 단일 path 설정, LLM page 추상화 표현 방식
+
+**B. Intended code paths**
+
+본 연구의 접근방식: 개발자가 user가 따르기를 기대하는 app 내 경로에 대한 탐색을 개선하는 것
+<-> ZAP 과 같은 fuzzing 과 다름
+	- 오류 관련 코드 경로를 찾기위해 의도되지 않은 값으로 Application 접근
+	~ App 의 deep state 탐색하기 어렵고, 취약점 놓칠 수 있다는 단점 보안하는 SpiderSapien
+
+**C. State Destruction**
+본 연구, app을 부수고 복구할 수 없는 program state 를 만드는 유일한 system 임 (deep state 접근)
+- YuraScanner 도 비슷한 문제 발생함
+
+-> state-destroying action 방지 필요함 (LLM approach, reset state, use 휴리스틱...)
+
+**D. osCommerse Coverage**
+일반 scanner에 비해, 많은 커버리지 달성 x 
+bc. App 특성, shallow and broad surface
+- limited evaluation time, DFS 한계
+
+**E. FN and Length of Scan**
+
+한계 1: 평가 시간, App state 파괴(재현 어려워짐)
+
+한계2: 전체 form element 를 바꿔도 server-side 검증이 있어서 전체 form 제출 어려움
+-> 부분적인 element 만 업데이트해서 form 제출하는 **공격** 여전히 가능함
+
+## 6. Related Work
+
+본 연구: client-side interface 와 올바르게 상호작용하여, structured input 생성하는 것.
+
+>>>>>>> origin/main
 ## 7. Conclusion
 
 
