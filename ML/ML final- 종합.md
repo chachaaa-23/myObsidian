@@ -488,7 +488,7 @@ $$
 
 **해석:** 모델이 관측열 $X$를 낼 가능도를 구한다. $\alpha_N(k)$는 마지막 상태가 $k$인 경우의 확률을 담고, 이를 모두 더한다. PPT의 $p(X)$는 $\theta$가 주어진 경우의 표기다. [1][2]
 
-> **Decoding problem:** Given $\theta$ and $X$, find the best state sequence with Viterbi, which maximizes over previous states and backtracks through stored predecessors.
+> **Decoding problem:** To find the most likely hidden-state sequence, use Viterbi. At each time and state, it computes the best path score $\delta_n(k)$, stores the previous state $\psi_n(k)$ that gave that score, and backtracks to recover the sequence.
 
 **해석:** 상태열 중 확률이 가장 큰 경로를 찾는다. $\delta_n(k)$는 상태 $k$에서 끝나는 최고 경로 점수이며, 선택한 이전 상태를 저장해 역추적한다. [3]
 
