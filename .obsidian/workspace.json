@@ -8,31 +8,17 @@
         "type": "tabs",
         "children": [
           {
-            "id": "21b3990e8988414a",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "ML/ML final- 종합.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "ML final- 종합"
-            }
-          },
-          {
             "id": "7dcfb56630f5bfd8",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "컴네/Ch.4-2.md",
+                "file": "컴네/Ch.5-2.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Ch.4-2"
+              "title": "Ch.5-2"
             }
           },
           {
@@ -49,8 +35,7 @@
               "title": "Ch.5-1"
             }
           }
-        ],
-        "currentTab": 2
+        ]
       }
     ],
     "direction": "vertical"
@@ -207,11 +192,12 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "13ad70d701fdbb18",
+  "active": "7dcfb56630f5bfd8",
   "lastOpenFiles": [
     "컴네/Ch.4-2.md",
-    "컴네/Ch.4-1.md",
+    "컴네/Ch.5-2.md",
     "컴네/Ch.5-1.md",
+    "컴네/Ch.4-1.md",
     "공학윤리 final.md",
     "ML/ML final- 종합.md",
     "ML/ML final- 24, 25, 26, 27.md",
@@ -248,7 +234,6 @@
     "랩미팅/YuraScanner 논문 분석.md",
     "랩미팅/Nov3 RA 랩미팅 v0.1 (w10).md",
     "컴네",
-    "랩미팅/ra w14 랩미팅 v0.md",
     "Untitled.base",
     "랩미팅",
     "Untitled 1.base",

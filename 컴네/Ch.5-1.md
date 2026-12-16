@@ -392,7 +392,7 @@ $$\[ G=(N,E) \]\[ N=\{u,v,w,x,y,z\} \]\[ E=\{(u,v),(u,x),(v,x),(v,w),(x,w),(x,y)
 
 **PPT 원형:**
 
-\[ N'=\{u\} \]\[ D(v)=c_{u,v}\quad\text{if }v\text{ adjacent to }u; \qquad D(v)=\infty\quad\text{otherwise} \]\[ D(v)=\min\bigl(D(v),D(w)+c_{w,v}\bigr) \]
+$\[ N'=\{u\} \]\[ D(v)=c_{u,v}\quad\text{if }v\text{ adjacent to }u; \qquad D(v)=\infty\quad\text{otherwise} \]\[ D(v)=\min\bigl(D(v),D(w)+c_{w,v}\bigr) \]$
 
 |기호|PPT 기준 의미|단위|
 |---|---|---|
@@ -410,7 +410,9 @@ $$\[ G=(N,E) \]\[ N=\{u,v,w,x,y,z\} \]\[ E=\{(u,v),(u,x),(v,x),(v,w),(x,w),(x,y)
 
 **PPT 원형:**
 
-\[ \frac{n(n+1)}{2}\ \text{comparisons}:\quad O(n^2) \]\[ O(n\log n)\quad\text{(more efficient implementations possible)} \]\[ O(n)\ \text{link crossings per broadcast};\quad O(n^2)\ \text{overall message complexity} \]
+$\[ \frac{n(n+1)}{2}\ \text{comparisons}:\quad O(n^2) \]$
+$\[ O(n\log n)\quad\text{(more efficient implementations possible)} \]$$\[ O(n)\ \text{link crossings per broadcast};$
+$\quad O(n^2)\\text{overall message complexity} \]$
 
 `n`은 라우터 또는 노드 수이고 단위는 **개**다. `n(n+1)/2`는 PPT가 제시한 비교 횟수이며 `O(n²)`는 n이 증가할 때 단순 구현의 비용이 대략 **n의 제곱 규모로 증가**함을 뜻한다. `O(n log n)`은 PPT가 제시한 더 효율적인 구현의 가능성이다. 방송의 `O(n)`은 **한 메시지가 링크를 가로지르는 규모**, 전체 `O(n²)`은 **라우터들이 모두 방송할 때의 규모**다. 이 수치들을 링크의 트래픽률이나 밀리초 단위의 실행 시간으로 바꾸어 읽지 않는다.
 
@@ -418,18 +420,19 @@ $$\[ G=(N,E) \]\[ N=\{u,v,w,x,y,z\} \]\[ E=\{(u,v),(u,x),(v,x),(v,w),(x,w),(x,y)
 
 **PPT 원형:**
 
-\[ D_x(y)=\min_v\{c_{x,v}+D_v(y)\} \]\[ D_x(y)\leftarrow\min_v\{c_{x,v}+D_v(y)\}\quad\text{for each node }y\in N \]
+$\[ D_x(y)=\min_v\{c_{x,v}+D_v(y)\} \]$
+$\[ D_x(y)\leftarrow\min_v\{c_{x,v}+D_v(y)\}\quad\text{for each node }y\in N \]$
 
-|기호|PPT 기준 의미|단위|
-|---|---|---|
-|`x`|자기 DV를 계산하는 라우터|없음|
-|`y`|도달하려는 목적지 라우터|없음|
-|`v`|x와 직접 연결된 이웃; 최솟값은 **모든 이웃 v**에 대해 계산|없음|
-|`c_{x,v}`|x에서 이웃 v로 가는 직접 링크 비용|링크 비용 단위, PPT에 특정 단위 없음|
-|`D_v(y)`|이웃 v가 알려 준 y까지의 추정 비용|같은 비용 단위|
-|`D_x(y)`|x가 가진 y까지의 추정 비용|같은 비용 단위|
-|`d_x(y)`|수렴 뒤의 실제 최소 비용|같은 비용 단위|
-|`N`|목적지 노드들의 집합|없음|
+| 기호        | PPT 기준 의미                             | 단위                      |
+| --------- | ------------------------------------- | ----------------------- |
+| `x`       | 자기 DV를 계산하는 라우터                       | 없음                      |
+| `y`       | 도달하려는 목적지 라우터                         | 없음                      |
+| `v`       | x와 직접 연결된 이웃; 최솟값은 **모든 이웃 v**에 대해 계산 | 없음                      |
+| `c_{x,v}` | x에서 이웃 v로 가는 직접 링크 비용                 | 링크 비용 단위, PPT에 특정 단위 없음 |
+| `D_v(y)`  | 이웃 v가 알려 준 y까지의 추정 비용                 | 같은 비용 단위                |
+| `D_x(y)`  | x가 가진 y까지의 추정 비용                      | 같은 비용 단위                |
+| `d_x(y)`  | 수렴 뒤의 실제 최소 비용                        | 같은 비용 단위                |
+| `N`       | 목적지 노드들의 집합                           | 없음                      |
 
 **왜 이 식인가:** x가 목적지 y로 갈 때 첫 번째 링크는 반드시 **어떤 이웃 v**로 가는 링크여야 한다. 그 첫 링크의 비용과 v가 알고 있는 나머지 비용을 더한다. 최솟값을 만든 v가 **next hop**이다. `D_v(y)`가 줄거나 커지면 x의 선택도 달라질 수 있다.
 
